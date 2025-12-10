@@ -48,12 +48,51 @@ char *extract_line(char *buffer, int end_index)
 	return(new_line);
 }
 
-void store_remaining(char *buffer, int end_index, char **remaining)
+char *store_remaining(char *buffer, int end_index)
 {
-	char *new_remain;
-	new_remain = malloc()
-	//assign string to new_remain
-	//free(*remaining)
-	//*remaining = new_remain;
-	//free(new_remain)
+	char	*new_remain;
+	int		i;
+	int		j;
+
+	i = 0;
+	while (buffer[i])
+		i ++;
+	new_remain = malloc(i - end_index);
+	i = end_index + 1;
+	j = 0;
+	while (buffer[i + j])
+	{
+		new_remain[j] = buffer[i + j];
+		j ++;
+	}
+	new_remain[j] = '\0';
+	return (new_remain);
+}
+void	str_join_free(char **dest, char **src)
+{
+	char	*temp;
+	int		j;
+	int		i;
+
+	j = 0;
+	i = 0;
+	while ((*dest)[j])
+		j ++;
+	while ((*src)[i])
+		i ++;
+	temp = malloc(j + i + 1);
+	if (!temp)
+		return;
+	while (j < i)
+	{
+		temp[j] = (*dest)[j];
+		j++;
+	}
+	i = 0;
+	while ((*src)[i])
+		temp[j++] = (*src)[i++];
+	temp[j] = '\0';
+	if (*dest)
+		free(*dest);
+	*dest = temp;
 }
