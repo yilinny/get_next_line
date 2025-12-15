@@ -1,21 +1,5 @@
 #include "get_next_line.h"
 
-char *read_to_buffer(int fd)
-{
-	int		read_bytes;
-	char	*read_stuff;
-
-	read_stuff = malloc(BUFFER_SIZE + 1);
-	read_bytes = read(fd, read_stuff, BUFFER_SIZE);
-	if (read_bytes <= 0)
-	{
-		free(read_stuff);
-		return (NULL);
-	}
-	read_stuff[read_bytes] = '\0';
-	return (read_stuff);
-}
-
 int	get_n_index(char *str)
 {
 	int i;
@@ -30,14 +14,16 @@ int	get_n_index(char *str)
 	return (-1);	
 }
 
-char *extract_line(char *buffer, int end_index)
+void	extract_line(char **new_line_buff, char *buffer)
 {
 	char	*new_line;
 	int		i;
-	
+	int		end_index;
+
+	end_index = get_n_index(buffer);
 	new_line = malloc(end_index + 2);
 	if (!new_line)
-		return (NULL);
+		return;
 	i = 0;
 	while (i <= end_index)
 	{
@@ -45,54 +31,78 @@ char *extract_line(char *buffer, int end_index)
 		i ++;
 	}
 	new_line[i] = '\0';
-	return(new_line);
+	str_join_free(new_line_buff, &new_line);
+
 }
 
-char *store_remaining(char *buffer, int end_index)
+void	store_remaining(char **buffer, char **remaining)
 {
 	char	*new_remain;
 	int		i;
 	int		j;
+	int		end_index;
 
+	end_index = get_n_index(*buffer);
 	i = 0;
-	while (buffer[i])
+	while ((*buffer)[i])
 		i ++;
 	new_remain = malloc(i - end_index);
 	i = end_index + 1;
 	j = 0;
-	while (buffer[i + j])
+	while ((*buffer)[i + j])
 	{
-		new_remain[j] = buffer[i + j];
+		new_remain[j] = (*buffer)[i + j];
 		j ++;
 	}
-	new_remain[j] = '\0';
-	return (new_remain);
+	if (j == 0)
+		new_remain = NULL;
+	else
+		new_remain[j] = '\0';
+	if (*remaining)
+		free(*remaining);
+	*remaining = new_remain;
+	free(*buffer);
 }
-void	str_join_free(char **dest, char **src)
-{
-	char	*temp;
-	int		j;
-	int		i;
 
-	j = 0;
+static char		*string_cat(char *s1, char *s2)
+{
+	char *temp;
+	int		i;
+	int		j;
+
 	i = 0;
-	while ((*dest)[j])
-		j ++;
-	while ((*src)[i])
+	j = 0;
+	while (s1 && s1[i])
 		i ++;
-	temp = malloc(j + i + 1);
+	while (s2 && s2[j])
+		j ++;
+	temp = malloc(i + j + 1);
 	if (!temp)
-		return;
+		return (NULL);
+	j = 0;
 	while (j < i)
 	{
-		temp[j] = (*dest)[j];
+		temp[j] = (s1)[j];
 		j++;
 	}
 	i = 0;
-	while ((*src)[i])
-		temp[j++] = (*src)[i++];
+	while (s2[i])
+		temp[j++] = s2[i++];
 	temp[j] = '\0';
+	return(temp);
+}
+
+void	str_join_free(char **dest, char **src)
+{
+	char	*temp;
+	int		i;
+
+	if (!src || !(*src) || !dest)
+		return;
+	temp = string_cat(*dest, *src);
 	if (*dest)
 		free(*dest);
 	*dest = temp;
+	free(*src);
+	*src = NULL;	
 }
